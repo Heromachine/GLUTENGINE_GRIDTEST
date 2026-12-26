@@ -28,50 +28,56 @@ public:
 		Loader.loadOBJ02(meshPath, vertices, uvs, normals, vertexIndices, uvIndices, normalIndices);
 	}
 
+	// The first draw uploads the model to the graphics card; later draws reuse it.
 	void DrawMesh()
 	{
-		for (int i = 0; i < vertexIndices.size(); i++)
-		{
-
-			glTexCoord2f(uvs[uvIndices[i] - 1].x, uvs[uvIndices[i] - 1].y);
-			glVertex3f(vertices[vertexIndices[i] - 1].x, vertices[vertexIndices[i] - 1].y, vertices[vertexIndices[i] - 1].z);
-			glNormal3f(normals[normalIndices[i] - 1].x, normals[normalIndices[i] - 1].y, normals[normalIndices[i] - 1].z);
-
-		}
+		if (!displayList)
+			Upload();
+		glCallList(displayList);
 	}
 
-	//void DrawMesh(float scale, float posX, float posY, float posZ)
-	//{
-	//
-	//	glPushMatrix();
-	//	glEnable(GL_CULL_FACE);
-	//	glCullFace(GL_FRONT);
-	//	glFrontFace(GL_CW);
-	//	glEnable(GL_TEXTURE_2D);
-	//	glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
+	// Three points per triangle, for collision checks.
+	std::vector<glm::vec3> GetCorners() const
+	{
+		std::vector<glm::vec3> corners;
+		for (size_t i = 0; i < vertexIndices.size(); i++)
+			corners.push_back(vertices.at(vertexIndices[i] - 1));
+		return corners;
+	}
 
-	//	glTranslatef(posX, posY, posZ);
-	//	glRotated(45, 0, 1, 0);
-	//	glScalef(scale, scale, scale);
-	//	glColor3f(1, 1, 1);
-	//	Skin.Bind();
-	//	
-	//	glBegin(GL_TRIANGLES);
-	//	for (int i = 0; i < vertexIndices.size(); i++) 
-	//	{
+private:
 
-	//		glTexCoord2f(uvs[uvIndices[i] - 1].x, uvs[uvIndices[i] - 1].y);
-	//		glVertex3f(vertices[vertexIndices[i] - 1].x, vertices[vertexIndices[i] - 1].y, vertices[vertexIndices[i] - 1].z);
-	//		glNormal3f(normals[normalIndices[i] - 1].x, normals[normalIndices[i] - 1].y, normals[normalIndices[i] - 1].z);
+	GLuint displayList = 0;
 
-	//	}
-	//	glEnd();
-	//	glDisable(GL_CULL_FACE);
-	//	glDisable(GL_TEXTURE_2D);
-	//	glPopMatrix();
-
-	//}
-
+	void Upload()
+	{
+		displayList = glGenLists(1);
+		glNewList(displayList, GL_COMPILE);
+		glBegin(GL_TRIANGLES);
+		for (size_t i = 0; i + 2 < vertexIndices.size(); i += 3)
+		{
+			glm::vec3 p[3], n[3];
+			for (int c = 0; c < 3; c++)
+			{
+				p[c] = vertices.at(vertexIndices[i + c] - 1);
+				n[c] = normals.at(normalIndices[i + c] - 1);
+			}
+			// Some exporters list corners clockwise. Trust the normals, so the
+			// outside of the model is always the side that gets drawn.
+			bool flip = glm::dot(glm::cross(p[1] - p[0], p[2] - p[0]), n[0] + n[1] + n[2]) < 0;
+			for (int c = 0; c < 3; c++)
+			{
+				int k = flip ? 2 - c : c;
+				const glm::vec2 &uv = uvs.at(uvIndices[i + k] - 1);
+				// glVertex sends the point, so its normal has to come first.
+				glNormal3f(n[k].x, n[k].y, n[k].z);
+				glTexCoord2f(uv.x, uv.y);
+				glVertex3f(p[k].x, p[k].y, p[k].z);
+			}
+		}
+		glEnd();
+		glEndList();
+	}
 
 };
 

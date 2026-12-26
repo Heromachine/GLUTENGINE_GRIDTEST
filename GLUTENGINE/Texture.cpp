@@ -1,7 +1,7 @@
 
 #include "cTexture.h"
 
-#include "stb_Image.h"
+#include "stb_image.h"
 
 #include <iostream>
 #include <cassert>
@@ -49,7 +49,7 @@ void Texture2D::Bind()
 
 void Texture2D::Bind(int unit)
 {
-	glActiveTexture(GL_TEXTURE);
+	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, GLTextures.at(unit));
 }
 
@@ -100,7 +100,7 @@ void Texture2D::InitText(const string &fileName)
 	stbi_image_free(imageData);
 
 }
-void Texture2D::InitText02(const string &fileName)
+void Texture2D::InitText02(const string &fileName, bool onWhite)
 {
 	GLuint texture;
 	int width, height, numComponents;
@@ -112,16 +112,28 @@ void Texture2D::InitText02(const string &fileName)
 		cerr << "ERROR: TEXTURE DID NOT LOAD!!! [FILE: " << fileName << "]" << endl;
 	}
 
+	// Blend see-through parts onto white, for models that need a solid skin.
+	if (onWhite && imageData != NULL)
+		for (int i = 0; i < width * height * 4; i += 4)
+		{
+			int alpha = imageData[i + 3];
+			for (int c = 0; c < 3; c++)
+				imageData[i + c] = (imageData[i + c] * alpha + 255 * (255 - alpha)) / 255;
+			imageData[i + 3] = 255;
+		}
+
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, imageData);
+	// Smaller copies: faster to read and no shimmer on distant models.
+	glGenerateMipmap(GL_TEXTURE_2D);
 
 	GLTextures.push_back(texture);
 

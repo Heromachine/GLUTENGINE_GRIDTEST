@@ -2,7 +2,7 @@
 #define CLASS_TEXTURE_H
 #include <vector> 
 #include <string>
-#include <GL\glew.h>
+#include <GL/glew.h>
 using namespace std; 
 
 class Texture2D
@@ -20,7 +20,7 @@ public:
 	void Bind(int unit);
 	void Bind();
 	void InitText(const string &fileName);
-	void InitText02(const string &fileName);
+	void InitText02(const string &fileName, bool onWhite = false);
 
 	GLuint m_texture;
 	

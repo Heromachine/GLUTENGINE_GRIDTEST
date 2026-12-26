@@ -126,5 +126,5 @@ void Mesh::Draw()
 }
 Mesh & Mesh::operator=(const Mesh & rhs)
 {
-	return Mesh();
+	return *this; // still copies nothing, as before
 }

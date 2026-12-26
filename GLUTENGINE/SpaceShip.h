@@ -19,6 +19,8 @@ class SpaceShip : public BaseNode
 	float CenterY; 
 	float highestY;
 	float bulletSpeed = 2.0;
+	float speedScale = 1;
+	float tilt = 0, lastX = 0; // tilt: -1 is full left, 1 is full right
 	float radius;
 	bool active = true; 
 
@@ -169,34 +171,45 @@ class SpaceShip : public BaseNode
 			lowestY = top;
 		
 		}
+		void setSpeedScale(float s)
+		{
+			this->speedScale = s;
+		}
+		float getLowestX()
+		{
+			return this->lowestX;
+		}
+		void setSides(float left, float right)
+		{
+			lowestX = left;
+			highestX = right;
+			moveShipHorizontal(0); // stay inside
+		}
 		void moveShipVertical(float y)
 		{
-			if (this->getPosY() > highestY)
-			{
-				this->setPosY(highestY -0.01f);
-			}else
-			if (this->getPosY() <= lowestY)
-			{
-				this->setPosY(0.0f + 0.03f);
-			}	
-			
-			this->setPosY(this->getPosY() + y);			
+			this->setPosY(max(lowestY, min(highestY, this->getPosY() + y * speedScale)));
 		}
 		void moveShipHorizontal(float x)
 		{
-			if (this->getPosX() >= highestX)
-			{
-				this->setPosX(highestX -0.01f);
-				
-			}
-			else
-			if (this->getPosX() <= 0)
-			{
-
-				this->setPosX(0.0f + 0.1f);
-			}
-			
-			this->setPosX(this->getPosX() + x);
+			this->setPosX(max(lowestX, min(highestX, this->getPosX() + x * speedScale)));
+		}
+		// Lean toward the way the ship really moved this tick, and ease back when it
+		// stops. A wall or a gently pushed stick gives less lean.
+		void updateTilt()
+		{
+			float wanted = max(-1.0f, min(1.0f, this->getPosX() - lastX));
+			lastX = this->getPosX();
+			tilt += (wanted - tilt) * 0.15f;
+			if (abs(tilt) < 0.001f) tilt = 0;
+		}
+		void resetTilt()
+		{
+			lastX = this->getPosX();
+			tilt = 0;
+		}
+		float getTilt()
+		{
+			return this->tilt;
 		}
 		void addBullet()
 		{
@@ -210,22 +223,25 @@ class SpaceShip : public BaseNode
 
 	
 		
+		float getBulletSpeed()
+		{
+			return this->bulletSpeed;
+		}
+		void addBullet(const Bullet &b)
+		{
+			clip.push_back(b);
+		}
 		void projectBullets( )
 		{
-			if (clip.size() > 0)
-				for (int i = 0; i < clip.size(); i++)
-				{
-					float newpos = clip.at(i).getPosY() + bulletSpeed;
-					clip.at(i).setPosY(newpos);
-
-					if (clip.at(i).getPosY() > highestY +5)
-					{
-						clip.erase(clip.begin() + i);
-					}
-				}
-
-
-		
+			for (int i = clip.size() - 1; i >= 0; i--)
+			{
+				Bullet &b = clip.at(i);
+				b.setPosX(b.getPosX() + b.vx);
+				b.setPosY(b.getPosY() + b.vy);
+				if (++b.age > 300 || b.getPosY() > highestY + 5 || b.getPosY() < lowestY - 12
+					|| b.getPosX() < lowestX - 12 || b.getPosX() > highestX + 12)
+					clip.erase(clip.begin() + i);
+			}
 		}
 		void PrintShip()
 		{

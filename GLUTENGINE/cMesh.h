@@ -1,7 +1,7 @@
 #ifndef MESH_H
 #define MESH_H
-#include <glm\glm.hpp>
-#include <GL\glew.h>
+#include <glm/glm.hpp>
+#include <GL/glew.h>
 #include "obj_loader.h"
 
 class Vertex

@@ -1,9 +1,11 @@
 #ifndef BASIC_SHADER_H
 #define BASIC_SHADER_H
 #include<string>
-#include<GL\glew.h>
+#include<GL/glew.h>
 #include <iostream>
 #include <fstream>
+#include <cstring>
+#include <cstdio>
 using namespace std;
 class BasicShader
 {

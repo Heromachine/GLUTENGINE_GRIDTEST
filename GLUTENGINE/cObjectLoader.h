@@ -5,12 +5,14 @@
 #include <fstream>
 #include <vector>
 #include <string>
-#include <glm\glm.hpp>
-#include <GL\glew.h>
+#include <cstring>
+#include <cstdio>
+#include <glm/glm.hpp>
+#include <GL/glew.h>
 
 using namespace std; 
 
-static class ObjectLoader
+class ObjectLoader
 {
 
 public:
@@ -159,6 +161,7 @@ public:
 
 
 
+		fclose(file);
 		return 1;
 	}
 	bool loadOBJ02(
@@ -282,6 +285,7 @@ public:
 
 	
 
+		fclose(file);
 		return 1;
 	}
 
@@ -363,42 +367,44 @@ public:
 				normalIndices.push_back(normalIndex[0]);
 				normalIndices.push_back(normalIndex[1]);
 				normalIndices.push_back(normalIndex[2]);
-				for (unsigned int i = 0; i < vertexIndices.size(); i++) 
-				{
-					unsigned int vertexIndex = vertexIndices[i];
-
-					//cout << "\n i"<< i; 
-					//cout <<"\tVI: " << vertexIndex << endl;
-					glm::vec3 vertex = temp_vertices[vertexIndex - 1];
-					
-					out_vertices.push_back(vertex);						
-				}
-
-				for (unsigned int i = 0; i < normalIndices.size(); i++)
-				{
-					unsigned int normalIndex = normalIndices[i];
-
-					//cout << "\n i"<< i; 
-					//cout <<"\tVI: " << vertexIndex << endl;
-					glm::vec3 normal = temp_normals[normalIndex - 1];
-
-					out_normals.push_back(normal);
-				}
-
-				for (unsigned int i = 0; i < uvIndices.size(); i++)
-				{
-					unsigned int uvsIndex = uvIndices[i];
-
-					//cout << "\n i"<< i; 
-					//cout <<"\tVI: " << vertexIndex << endl;
-					glm::vec2 uvs = temp_uvs[uvsIndex - 1];
-
-					out_uvs.push_back(uvs);
-				}
-		
 			}
 		}
 
+		// Once, after the whole file is read (this used to repeat for every face).
+		for (unsigned int i = 0; i < vertexIndices.size(); i++) 
+		{
+			unsigned int vertexIndex = vertexIndices[i];
+
+			//cout << "\n i"<< i; 
+			//cout <<"\tVI: " << vertexIndex << endl;
+			glm::vec3 vertex = temp_vertices[vertexIndex - 1];
+			
+			out_vertices.push_back(vertex);						
+		}
+
+		for (unsigned int i = 0; i < normalIndices.size(); i++)
+		{
+			unsigned int normalIndex = normalIndices[i];
+
+			//cout << "\n i"<< i; 
+			//cout <<"\tVI: " << vertexIndex << endl;
+			glm::vec3 normal = temp_normals[normalIndex - 1];
+
+			out_normals.push_back(normal);
+		}
+
+		for (unsigned int i = 0; i < uvIndices.size(); i++)
+		{
+			unsigned int uvsIndex = uvIndices[i];
+
+			//cout << "\n i"<< i; 
+			//cout <<"\tVI: " << vertexIndex << endl;
+			glm::vec2 uvs = temp_uvs[uvsIndex - 1];
+
+			out_uvs.push_back(uvs);
+		}
+
+		fclose(file);
 		return 1; 
 	}
 

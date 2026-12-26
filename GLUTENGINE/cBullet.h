@@ -14,6 +14,13 @@ private:
 	float radius; 
 
 public:
+	// Movement per tick, and what the shot does.
+	float vx = 0, vy = 2.0f;
+	float damage = 50;
+	bool homing = false;
+	int age = 0;
+
+public:
 	//CONSTRUCTORS
 	Bullet() {}
 	Bullet(int w, int h)
