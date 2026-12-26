@@ -387,7 +387,7 @@ public:
 			case 5://Controlls page
 				loadControllsMenu();
 				break; 
-			case 6:
+			case 6: // the only exit that saves: leaving a round from the pause menu
 				SaveGame();
 				ExitGame();
 				break;
@@ -404,7 +404,6 @@ public:
 	}
 	void ExitGame()
 	{
-		SaveGame();
 		exit(0);	
 	}
 	void moveHighlight(vector<Button> &bttns, int by)
@@ -459,7 +458,7 @@ public:
 	{
 		ClearButtons();
 		addButton("TRY AGAIN", 1);
-		addButton("EXIT", 6);
+		addButton("EXIT", 3); // leaves the save alone: this round is lost
 	}
 
 	
